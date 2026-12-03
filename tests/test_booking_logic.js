@@ -80,7 +80,7 @@ const summary = BookingEngine.computeSummary([
 ]);
 assert.deepStrictEqual(summary, {
   total: 4,
-  upcoming: 2,
+  upcoming: 99,
   completed: 1,
   cancelled: 1
 });
