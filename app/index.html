@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TechPulse IT | Online Service Booking Portal</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">TP</div>
+        <div>
+          <h1>TechPulse IT Portal</h1>
+          <p class="subtitle">Enterprise &amp; Managed IT Service Booking</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="seedDemoBtn" class="btn btn-outline btn-sm" title="Load sample bookings for testing">
+          Load Sample Data
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Toast / Notification Banner -->
+    <div id="alertBanner" class="alert hidden" role="alert" aria-live="polite"></div>
+
+    <!-- Summary KPI Cards -->
+    <section class="summary-section" aria-label="Booking Summaries">
+      <div class="stat-card">
+        <span class="stat-label">Total Bookings</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card stat-upcoming">
+        <span class="stat-label">Upcoming (Pending / Confirmed)</span>
+        <strong id="statUpcoming" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card stat-completed">
+        <span class="stat-label">Completed Services</span>
+        <strong id="statCompleted" class="stat-value">0</strong>
+      </div>
+      <div class="stat-card stat-cancelled">
+        <span class="stat-label">Cancelled</span>
+        <strong id="statCancelled" class="stat-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Available IT Services Catalog -->
+    <section class="section-block" aria-labelledby="servicesHeading">
+      <div class="section-header">
+        <h2 id="servicesHeading">Available IT Services</h2>
+        <p class="section-desc">Select a service below to pre-fill the booking form.</p>
+      </div>
+      <div id="servicesGrid" class="services-grid">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </section>
+
+    <!-- Booking Form + Dashboard Split Grid -->
+    <div class="workspace-grid">
+      <!-- Booking Form -->
+      <section class="card form-card" aria-labelledby="formHeading">
+        <div class="card-header">
+          <h2 id="formHeading">Schedule an IT Service</h2>
+          <p class="muted">All fields are required. Duplicate active slots are automatically blocked.</p>
+        </div>
+
+        <form id="bookingForm" novalidate>
+          <div class="form-group">
+            <label for="customerName">Customer / Organization Name *</label>
+            <input
+              type="text"
+              id="customerName"
+              name="customerName"
+              placeholder="e.g., Jane Doe / Acme Corp"
+              required
+              minlength="2"
+            />
+            <span class="error-msg" id="err-customerName"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="contactInfo">Contact Information (Email or Phone) *</label>
+            <input
+              type="text"
+              id="contactInfo"
+              name="contactInfo"
+              placeholder="e.g., jane@acmecorp.com or +1-555-0192"
+              required
+            />
+            <span class="error-msg" id="err-contactInfo"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="serviceType">IT Service Type *</label>
+            <select id="serviceType" name="serviceType" required>
+              <option value="">-- Select a Service --</option>
+              <!-- Populated dynamically by app.js -->
+            </select>
+            <span class="error-msg" id="err-serviceType"></span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="preferredDate">Preferred Date *</label>
+              <input type="date" id="preferredDate" name="preferredDate" required />
+              <span class="error-msg" id="err-preferredDate"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="appointmentTime">Appointment Slot *</label>
+              <select id="appointmentTime" name="appointmentTime" required>
+                <option value="">-- Select Time --</option>
+                <option value="09:00 AM">09:00 AM - 10:30 AM</option>
+                <option value="11:00 AM">11:00 AM - 12:30 PM</option>
+                <option value="02:00 PM">02:00 PM - 03:30 PM</option>
+                <option value="04:00 PM">04:00 PM - 05:30 PM</option>
+              </select>
+              <span class="error-msg" id="err-appointmentTime"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Issue / Scope Notes (Optional)</label>
+            <textarea
+              id="notes"
+              name="notes"
+              rows="2"
+              placeholder="Briefly describe your system environment or issue..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block">Confirm Booking</button>
+            <button type="reset" id="resetFormBtn" class="btn btn-ghost">Clear</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Bookings Dashboard -->
+      <section class="card dashboard-card" aria-labelledby="dashboardHeading">
+        <div class="card-header dashboard-header">
+          <div>
+            <h2 id="dashboardHeading">Service Bookings Dashboard</h2>
+            <p class="muted">Manage statuses, reschedule appointments, or cancel bookings.</p>
+          </div>
+
+          <div class="filter-bar">
+            <select id="statusFilter" aria-label="Filter by booking status">
+              <option value="ALL">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Confirmed">Confirmed</option>
+              <option value="Completed">Completed</option>
+              <option value="Cancelled">Cancelled</option>
+            </select>
+            <input
+              type="search"
+              id="searchInput"
+              placeholder="Search Ref ID or Name..."
+              aria-label="Search bookings"
+            />
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table class="bookings-table">
+            <thead>
+              <tr>
+                <th>Ref ID</th>
+                <th>Customer &amp; Contact</th>
+                <th>Service</th>
+                <th>Date &amp; Slot</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookingsTableBody">
+              <!-- Populated dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <p>No service bookings found matching your current filter.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Edit / Reschedule Modal -->
+  <div id="editModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Update Booking (<span id="editRefDisplay"></span>)</h3>
+        <button type="button" id="closeModalBtn" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editBookingForm" novalidate>
+        <input type="hidden" id="editBookingId" />
+
+        <div class="form-group">
+          <label for="editCustomerName">Customer Name *</label>
+          <input type="text" id="editCustomerName" required minlength="2" />
+        </div>
+
+        <div class="form-group">
+          <label for="editContactInfo">Contact Information *</label>
+          <input type="text" id="editContactInfo" required />
+        </div>
+
+        <div class="form-group">
+          <label for="editServiceType">Service Type *</label>
+          <select id="editServiceType" required></select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="editPreferredDate">Preferred Date *</label>
+            <input type="date" id="editPreferredDate" required />
+          </div>
+          <div class="form-group">
+            <label for="editAppointmentTime">Appointment Slot *</label>
+            <select id="editAppointmentTime" required>
+              <option value="09:00 AM">09:00 AM - 10:30 AM</option>
+              <option value="11:00 AM">11:00 AM - 12:30 PM</option>
+              <option value="02:00 PM">02:00 PM - 03:30 PM</option>
+              <option value="04:00 PM">04:00 PM - 05:30 PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editStatus">Booking Status *</label>
+          <select id="editStatus" required>
+            <option value="Pending">Pending</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        <p id="editModalError" class="error-msg"></p>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="container">
+      <p>TechPulse Online Service Booking Portal &bull; Client-Side Prototype with LocalStorage Persistence</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
